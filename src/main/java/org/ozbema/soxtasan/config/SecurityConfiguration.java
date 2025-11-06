@@ -1,4 +1,4 @@
-package org.ozbema.soxtasan.api;
+package org.ozbema.soxtasan.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

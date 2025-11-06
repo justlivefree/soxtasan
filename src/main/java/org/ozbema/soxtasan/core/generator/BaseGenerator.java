@@ -2,43 +2,25 @@ package org.ozbema.soxtasan.core.generator;
 
 import com.github.javafaker.Faker;
 import lombok.Getter;
-import org.json.JSONException;
-import org.ozbema.soxtasan.core.exceptions.GeneratorError;
-import org.ozbema.soxtasan.core.parsers.JSONParser;
-import org.ozbema.soxtasan.core.schema.Schema;
+import org.ozbema.soxtasan.core.fields.base.BaseField;
+import org.ozbema.soxtasan.core.parsers.BaseParser;
+import org.ozbema.soxtasan.core.dto.SchemaDTO;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 
 public abstract class BaseGenerator {
     @Getter
-    protected final Schema schema;
+    protected final SchemaDTO schema;
+    protected final List<BaseField> fieldObjects;
     protected final Faker faker;
 
-    public BaseGenerator(Path jsonTemplatePath) {
-        try {
-            this.schema = new JSONParser(Files.readString(jsonTemplatePath)).getSchema();
-            this.faker = new Faker(Locale.of(schema.getLocale()));
-        } catch (JSONException e) {
-            throw new GeneratorError("Invalid JSON: " + e.getMessage());
-        } catch (IOException e) {
-            throw new GeneratorError("Invalid file: " + e.getMessage());
-        }
-    }
-
-    public BaseGenerator(Schema schema) {
-        try {
-            this.schema = schema;
-            this.faker = new Faker(Locale.of(schema.getLocale()));
-        } catch (JSONException e) {
-            throw new GeneratorError("Invalid JSON: " + e.getMessage());
-        }
+    public BaseGenerator(SchemaDTO schemaDTO) {
+        this.schema = schemaDTO;
+        this.faker = new Faker(Locale.of(schemaDTO.getLocale()));
+        this.fieldObjects = schemaDTO.getFields().stream().map(BaseParser::toFieldObject).toList();
     }
 
     public abstract void save(Path outputPath);
-
-    public abstract String save();
-
 }

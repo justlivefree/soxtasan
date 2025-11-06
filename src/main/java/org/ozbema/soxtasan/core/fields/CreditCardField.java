@@ -3,12 +3,12 @@ package org.ozbema.soxtasan.core.fields;
 import com.github.javafaker.Faker;
 import org.ozbema.soxtasan.core.enums.OutputFormat;
 import org.ozbema.soxtasan.core.fields.base.BaseField;
-import org.ozbema.soxtasan.core.schema.Option;
+import org.ozbema.soxtasan.core.dto.FieldDTO;
 
 public class CreditCardField extends BaseField {
 
-    public CreditCardField(Option option) {
-        super(option);
+    public CreditCardField(FieldDTO fieldDTO) {
+        super(fieldDTO);
     }
 
     @Override

@@ -1,11 +1,13 @@
-package org.ozbema.soxtasan.api;
+package org.ozbema.soxtasan.controllers;
 
 import jakarta.validation.Valid;
+import org.ozbema.soxtasan.core.dto.SchemaDTO;
 import org.ozbema.soxtasan.core.enums.OutputFormat;
 import org.ozbema.soxtasan.core.generator.BaseGenerator;
 import org.ozbema.soxtasan.core.generator.JSONGenerator;
 import org.ozbema.soxtasan.core.generator.SQLGenerator;
-import org.ozbema.soxtasan.core.schema.Schema;
+import org.ozbema.soxtasan.core.generator.marker.SingleResponseSupport;
+import org.ozbema.soxtasan.utils.ApiErrorResponse;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -23,19 +25,24 @@ import java.util.UUID;
 @RequestMapping("/api/generate")
 public class GeneratorController {
     @PostMapping("")
-    public ResponseEntity<?> generate(@Valid @RequestBody RequestDTO requestDTO) {
-        Schema schema = requestDTO.toSchema();
+    public ResponseEntity<?> generate(@Valid @RequestBody SchemaDTO schemaDTO) {
         BaseGenerator generator;
-        OutputFormat format = schema.getFormat();
+        OutputFormat format = schemaDTO.getFormat();
         if (format == OutputFormat.JSON) {
-            generator = new JSONGenerator(schema);
-        } else if (format == OutputFormat.SQL) {
-            generator = new SQLGenerator(schema);
+            generator = new JSONGenerator(schemaDTO);
         } else {
-            throw new RuntimeException("Format Not Found");
+            generator = new SQLGenerator(schemaDTO);
         }
-        if (schema.getCount() <= 1000 && !requestDTO.getDownloadable()) {
-            return ResponseEntity.ok(generator.save());
+        if (schemaDTO.getSingleResponse()) {
+            if (generator instanceof SingleResponseSupport) {
+                return ResponseEntity.ok()
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(((SingleResponseSupport) generator).single());
+            } else {
+                return ResponseEntity.badRequest().body(
+                        new ApiErrorResponse("Single response does not support current format")
+                );
+            }
         }
         Path savedFilePath = Path.of("storage", "%s.%s".formatted(UUID.randomUUID(), format.name().toLowerCase()));
         generator.save(savedFilePath);

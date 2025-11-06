@@ -2,18 +2,19 @@ package org.ozbema.soxtasan.core.fields.base;
 
 import com.github.javafaker.Faker;
 import org.ozbema.soxtasan.core.enums.OutputFormat;
-import org.ozbema.soxtasan.core.schema.Option;
+import org.ozbema.soxtasan.core.dto.FieldDTO;
 import lombok.Getter;
 
+import java.util.Random;
 import java.util.StringJoiner;
 
 public abstract class BaseField {
-
     @Getter
-    protected Option option;
+    protected final FieldDTO fieldOption;
+    protected static final Random random = new Random();
 
-    protected BaseField(Option option) {
-        this.option = option;
+    protected BaseField(FieldDTO fieldDTO) {
+        this.fieldOption = fieldDTO;
     }
 
     protected String stringFormater(String text, OutputFormat format) {
@@ -28,9 +29,9 @@ public abstract class BaseField {
 
     protected String sqlTable(String sqlField) {
         StringJoiner sj = new StringJoiner(" ");
-        sj.add(option.getFieldName());
+        sj.add(fieldOption.getName());
         sj.add(sqlField);
-        if (!option.isNullable()) {
+        if (!fieldOption.isNullable()) {
             sj.add("NOT NULL");
         }
         return sj.toString();

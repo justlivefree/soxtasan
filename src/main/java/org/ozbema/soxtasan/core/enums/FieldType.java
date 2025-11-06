@@ -16,7 +16,8 @@ public enum FieldType {
 
     GUID,
     ROW_NUMBER,
-    NUMBER,
+    INTEGER,
+    DOUBLE,
 
     IPV4_ADDRESS,
     IPV6_ADDRESS,
@@ -24,4 +25,5 @@ public enum FieldType {
 
     CREDIT_CARD,
 
+    ENUM
 }

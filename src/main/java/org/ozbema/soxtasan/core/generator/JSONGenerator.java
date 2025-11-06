@@ -1,9 +1,10 @@
 package org.ozbema.soxtasan.core.generator;
 
+import org.ozbema.soxtasan.core.dto.SchemaDTO;
 import org.ozbema.soxtasan.core.enums.OutputFormat;
 import org.ozbema.soxtasan.core.exceptions.GeneratorError;
 import org.ozbema.soxtasan.core.fields.base.BaseField;
-import org.ozbema.soxtasan.core.schema.Schema;
+import org.ozbema.soxtasan.core.generator.marker.SingleResponseSupport;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -11,24 +12,24 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.StringJoiner;
 
-public class JSONGenerator extends BaseGenerator {
+public final class JSONGenerator extends BaseGenerator implements SingleResponseSupport {
 
-    public JSONGenerator(Schema schema) {
-        super(schema);
+    public JSONGenerator(SchemaDTO schemaDTO) {
+        super(schemaDTO);
     }
 
     @Override
     public void save(Path outputPath) {
         try (FileWriter fileWriter = new FileWriter(outputPath.toString());
-             BufferedWriter bufferedWriter = new BufferedWriter(fileWriter)
+             BufferedWriter bufferedWriter = new BufferedWriter(fileWriter, 659456)
         ) {
             bufferedWriter.write("[\n");
-            for (long i = 0; i < schema.getCount(); i++) {
+            for (int i = 0; i < schema.getCount(); i++) {
                 StringJoiner jsonString = new StringJoiner(",\n", "\t{\n", "\n\t}");
-                for (BaseField field : schema.getFields()) {
+                for (BaseField fieldObject : fieldObjects) {
                     jsonString.add("\t\t\"%s\":%s".formatted(
-                            field.getOption().getFieldName(),
-                            field.generate(faker, OutputFormat.JSON)
+                            fieldObject.getFieldOption().getName(),
+                            fieldObject.generate(faker, OutputFormat.JSON)
                     ));
                 }
                 if (i == schema.getCount() - 1) {
@@ -44,18 +45,15 @@ public class JSONGenerator extends BaseGenerator {
     }
 
     @Override
-    public String save() {
-        StringJoiner result = new StringJoiner(",\n", "[\n", "\n]");
-        for (long i = 0; i < schema.getCount(); i++) {
-            StringJoiner jsonString = new StringJoiner(",\n", "\t{\n", "\n\t}");
-            for (BaseField field : schema.getFields()) {
-                jsonString.add("\t\t\"%s\":%s".formatted(
-                        field.getOption().getFieldName(),
-                        field.generate(faker, OutputFormat.JSON)
-                ));
-            }
-            result.add(jsonString.toString());
+    public String single() {
+        StringJoiner jsonString = new StringJoiner(",\n", "\t{\n", "\n\t}");
+        for (BaseField fieldObject : fieldObjects) {
+            jsonString.add("\t\t\"%s\":%s".formatted(
+                    fieldObject.getFieldOption().getName(),
+                    fieldObject.generate(faker, OutputFormat.JSON)
+            ));
         }
-        return result.toString();
+        return jsonString.toString();
     }
 }
+

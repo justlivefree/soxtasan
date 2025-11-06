@@ -1,65 +1,34 @@
 package org.ozbema.soxtasan.core.parsers;
 
 import org.ozbema.soxtasan.core.enums.FieldType;
-import org.ozbema.soxtasan.core.exceptions.SchemaError;
 import org.ozbema.soxtasan.core.fields.*;
 import org.ozbema.soxtasan.core.fields.base.BaseField;
-import org.ozbema.soxtasan.core.schema.Option;
+import org.ozbema.soxtasan.core.dto.FieldDTO;
 
-public abstract class BaseParser {
+public final class BaseParser {
 
-    public static BaseField toFieldObject(String fieldType, Option option) {
-        if (fieldType.equalsIgnoreCase(FieldType.FULL_NAME.toString())) {
-            return new FullNameField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.FIRST_NAME.toString())) {
-            return new FirstNameField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.LAST_NAME.toString())) {
-            return new LastNameField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.PHONE_NUMBER.toString())) {
-            return new PhoneNumberField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.EMAIL.toString())) {
-            return new EmailField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.USERNAME.toString())) {
-            return new UsernameField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.COUNTRY.toString())) {
-            return new CountryField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.CITY.toString())) {
-            return new CityField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.STREET.toString())) {
-            return new StreetField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.ADDRESS.toString())) {
-            return new AddressField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.GUID.toString())) {
-            return new GUIDField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.ROW_NUMBER.toString())) {
-            return new RowNumberField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.NUMBER.toString())) {
-            return new NumberField(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.IPV4_ADDRESS.toString())) {
-            return new IPv4Address(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.IPV6_ADDRESS.toString())) {
-            return new IPv6Address(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.MAC_ADDRESS.toString())) {
-            return new MACAddress(option);
-        }
-        if (fieldType.equalsIgnoreCase(FieldType.CREDIT_CARD.toString())) {
-            return new CreditCardField(option);
-        }
-        throw new SchemaError("Invalid field type");
+    public static BaseField toFieldObject(FieldDTO fieldDTO) {
+        FieldType fieldType = fieldDTO.getType();
+        return switch (fieldType) {
+            case FULL_NAME -> new FullNameField(fieldDTO);
+            case FIRST_NAME -> new FirstNameField(fieldDTO);
+            case LAST_NAME -> new LastNameField(fieldDTO);
+            case PHONE_NUMBER -> new PhoneNumberField(fieldDTO);
+            case EMAIL -> new EmailField(fieldDTO);
+            case USERNAME -> new UsernameField(fieldDTO);
+            case COUNTRY -> new CountryField(fieldDTO);
+            case CITY -> new CityField(fieldDTO);
+            case STREET -> new StreetField(fieldDTO);
+            case ADDRESS -> new AddressField(fieldDTO);
+            case GUID -> new GUIDField(fieldDTO);
+            case ROW_NUMBER -> new RowNumberField(fieldDTO);
+            case INTEGER -> new IntegerNumberField(fieldDTO);
+            case DOUBLE -> new DoubleNumberField(fieldDTO);
+            case IPV4_ADDRESS -> new IPv4Address(fieldDTO);
+            case IPV6_ADDRESS -> new IPv6Address(fieldDTO);
+            case MAC_ADDRESS -> new MACAddress(fieldDTO);
+            case CREDIT_CARD -> new CreditCardField(fieldDTO);
+            case ENUM -> new EnumField(fieldDTO);
+        };
     }
 }
