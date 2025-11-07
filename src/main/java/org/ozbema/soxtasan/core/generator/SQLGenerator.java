@@ -17,7 +17,9 @@ public final class SQLGenerator extends BaseGenerator {
     }
 
     public void save(Path outputPath) {
-        try (FileWriter fileWriter = new FileWriter(outputPath.toString()); BufferedWriter bufferedWriter = new BufferedWriter(fileWriter)) {
+        try (FileWriter fileWriter = new FileWriter(outputPath.toString());
+             BufferedWriter bufferedWriter = new BufferedWriter(fileWriter)
+        ) {
             // table fields and creation
             StringJoiner tableFields = new StringJoiner(",\n");
             StringJoiner fieldsString = new StringJoiner(", ");

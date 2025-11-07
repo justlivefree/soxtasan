@@ -21,7 +21,7 @@ public final class JSONGenerator extends BaseGenerator implements SingleResponse
     @Override
     public void save(Path outputPath) {
         try (FileWriter fileWriter = new FileWriter(outputPath.toString());
-             BufferedWriter bufferedWriter = new BufferedWriter(fileWriter, 659456)
+             BufferedWriter bufferedWriter = new BufferedWriter(fileWriter)
         ) {
             bufferedWriter.write("[\n");
             for (int i = 0; i < schema.getCount(); i++) {
